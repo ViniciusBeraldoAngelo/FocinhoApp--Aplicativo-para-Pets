@@ -16,9 +16,9 @@ jobs:
       run:
         working-directory: core-api
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -26,4 +26,21 @@ jobs:
 
       # Testes unitários e de integração (Testcontainers sobe um PostgreSQL real)
       - name: Compilar e testar
-        run: mvn -B verify
+        run: |
+          set -o pipefail
+          mvn -B verify 2>&1 | tee build.log
+
+      # Em caso de falha, resume os erros como anotações, visíveis na página do run
+      - name: Resumir erros
+        if: failure()
+        run: |
+          resumo() {
+            sed -e 's/\x1b\[[0-9;]*m//g' | head -c 3500 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g'
+          }
+          echo "::error title=Erros do Maven::$(grep -E '^\[ERROR\]' build.log | grep -v -E 'Re-run|-e switch|-X switch|Help 1|^\[ERROR\] *$|For more information' | resumo)"
+          for f in target/surefire-reports/*.txt; do
+            [ -f "$f" ] || continue
+            if grep -q -E 'FAILURE|ERROR' "$f"; then
+              echo "::error title=$(basename "$f" .txt)::$(grep -E -A3 '<<< (FAILURE|ERROR)|Caused by|Exception:' "$f" | resumo)"
+            fi
+          done
