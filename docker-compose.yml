@@ -1,0 +1,24 @@
+name: focinhoapp
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: focinho-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-focinho}
+      POSTGRES_USER: ${POSTGRES_USER:-focinho}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-focinho}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-focinho} -d ${POSTGRES_DB:-focinho}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # core-api (bloco 2) e agent-service (bloco 5) entram aqui.
+
+volumes:
+  postgres-data:
