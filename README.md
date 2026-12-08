@@ -30,11 +30,11 @@ flowchart LR
 
 ## Como rodar
 
-Pré-requisito: Docker.
+Pré-requisito: Docker. A API do núcleo sobe em `http://localhost:8080` ([endpoints](core-api/README.md#endpoints)).
 
 ```bash
 cp .env.example .env
-docker compose up -d
+docker compose up -d --build
 ```
 
 ## Estrutura
@@ -56,7 +56,7 @@ docs/            requisitos, decisões técnicas e convenções
 | Bloco | Entrega | Status |
 | --- | --- | --- |
 | 1 | Estrutura do repositório, requisitos e docker-compose | ✅ |
-| 2 | Domínio e banco: lojas, profissionais, serviços, tutores, pets | ⏳ |
+| 2 | Domínio e banco: lojas, profissionais, serviços, tutores, pets | ✅ |
 | 3 | Regra de disponibilidade | ⏳ |
 | 4 | Agendar, remarcar e cancelar, com trava contra dupla reserva | ⏳ |
 | 5 | Agente com ferramentas, em Python | ⏳ |

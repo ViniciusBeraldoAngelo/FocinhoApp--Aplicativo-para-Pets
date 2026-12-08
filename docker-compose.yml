@@ -18,7 +18,20 @@ services:
       timeout: 3s
       retries: 10
 
-  # core-api (bloco 2) e agent-service (bloco 5) entram aqui.
+  core-api:
+    build: ./core-api
+    container_name: focinho-core-api
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-focinho}
+      DB_USER: ${POSTGRES_USER:-focinho}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-focinho}
+    ports:
+      - "${CORE_API_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # agent-service (bloco 5) entra aqui.
 
 volumes:
   postgres-data:
