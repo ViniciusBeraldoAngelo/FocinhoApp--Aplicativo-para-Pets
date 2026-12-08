@@ -1,6 +1,6 @@
 # core-api
 
-Núcleo do FocinhoApp em Java 21 + Spring Boot 4. É a fonte da verdade da agenda: lojas, profissionais, serviços, funcionamento, tutores e pets.
+Núcleo do FocinhoApp em Java 21 + Spring Boot 4. É a fonte da verdade da agenda: lojas, profissionais, serviços, funcionamento, tutores, pets e disponibilidade.
 
 ## Rodando
 
@@ -28,7 +28,8 @@ br.com.focinho.core
 ├── profissional   quem atende (RF10)
 ├── servico        serviços com preço e duração por porte (RF08, RN01)
 ├── funcionamento  grade semanal, pausas e folgas (RF09, RN08)
-└── tutor          tutores e pets (RF06)
+├── tutor          tutores e pets (RF06)
+└── agenda         agendamentos e cálculo de disponibilidade (RF02, RN01-RN03, RN05)
 ```
 
 ## Endpoints
@@ -49,6 +50,7 @@ br.com.focinho.core
 | POST, GET | `/api/lojas/{lojaId}/tutores` | Cadastra e lista tutores (`?telefone=` busca um) |
 | GET | `/api/lojas/{lojaId}/tutores/{id}` | Consulta um tutor |
 | POST, GET | `/api/lojas/{lojaId}/tutores/{id}/pets` | Cadastra e lista pets do tutor |
+| GET | `/api/lojas/{lojaId}/disponibilidade?servicoId=&porte=&data=` | Horários livres do dia, com preço e duração; opcional `profissionalId` |
 
 Erros seguem o padrão Problem Details (RFC 9457), com mensagem em português dizendo o que corrigir: 400 para dados inválidos (com `campos`), 404 para recurso inexistente ou de outra loja, 422 para regra de negócio.
 
@@ -57,4 +59,6 @@ Erros seguem o padrão Problem Details (RFC 9457), com mensagem em português di
 - **Isolamento por loja:** toda tabela tem `loja_id` e toda consulta filtra por ele ([ADR-0002](../docs/decisoes/0002-isolamento-por-loja.md)).
 - **Dinheiro em centavos** (`precoCentavos`, inteiro), para não ter erro de arredondamento.
 - **Telefone em E.164** (`+5562999990000`), o mesmo formato que o WhatsApp entrega, para o agente reconhecer o tutor.
+- **Disponibilidade calculada na hora** por uma função pura, no fuso da loja ([ADR-0003](../docs/decisoes/0003-disponibilidade-calculada-na-hora.md)).
+- **"Agora" injetado** por um `Clock`, para as regras que dependem de horário serem testáveis.
 - **Banco versionado com Flyway** e `ddl-auto: validate`: o Hibernate só confere o esquema, nunca o altera.

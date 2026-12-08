@@ -72,6 +72,11 @@ public class FuncionamentoService {
         return folgas.findByLojaIdAndDataGreaterThanEqualOrderByData(lojaId, hoje(loja));
     }
 
+    @Transactional(readOnly = true)
+    public boolean ehFolga(UUID lojaId, LocalDate data) {
+        return folgas.existsByLojaIdAndData(lojaId, data);
+    }
+
     public void removerFolga(UUID lojaId, UUID folgaId) {
         Folga folga = folgas.findByIdAndLojaId(folgaId, lojaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Folga não encontrada."));
