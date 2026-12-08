@@ -3,6 +3,8 @@ package br.com.focinho.core.comum;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -17,8 +19,12 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 /**
  * Converte erros em respostas no padrão Problem Details (RFC 9457), com mensagens em português
  * que dizem o que corrigir (heurística IHC09).
+ *
+ * Tem precedência sobre o tratador padrão do Spring Boot (spring.mvc.problemdetails), que
+ * continua cuidando dos erros que este não trata, como 405 e 415.
  */
 @RestControllerAdvice
+@Order(Ordered.HIGHEST_PRECEDENCE)
 public class TratadorDeErros {
 
     @ExceptionHandler(RecursoNaoEncontradoException.class)
