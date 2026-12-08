@@ -59,6 +59,15 @@ public class DisponibilidadeService {
     }
 
     public Disponibilidade consultar(UUID lojaId, UUID servicoId, Porte porte, LocalDate data, UUID profissionalId) {
+        return consultar(lojaId, servicoId, porte, data, profissionalId, null);
+    }
+
+    /**
+     * @param ignorarAgendamentoId agendamento que não conta como ocupação. Usado na remarcação:
+     *                             o horário atual do próprio agendamento não pode bloquear a mudança.
+     */
+    public Disponibilidade consultar(UUID lojaId, UUID servicoId, Porte porte, LocalDate data, UUID profissionalId,
+            UUID ignorarAgendamentoId) {
         Loja loja = lojas.buscar(lojaId);
         Servico servico = servicos.buscar(lojaId, servicoId);
         if (!servico.isAtivo()) {
@@ -83,19 +92,21 @@ public class DisponibilidadeService {
                 funcionamento.buscarGrade(lojaId),
                 funcionamento.ehFolga(lojaId, data) ? Set.of(data) : Set.of(),
                 candidatos,
-                ocupacoesDoDia(lojaId, data, zona, regras.intervaloDeslocamentoMinutos()),
+                ocupacoesDoDia(lojaId, data, zona, regras.intervaloDeslocamentoMinutos(), ignorarAgendamentoId),
                 preco.duracaoMinutos(), regras, Instant.now(relogio));
         return new Disponibilidade(servico, preco, resultado);
     }
 
     /** Busca o dia inteiro, com folga do deslocamento para pegar atendimentos que encostam nas bordas. */
-    private List<Ocupacao> ocupacoesDoDia(UUID lojaId, LocalDate data, ZoneId zona, int deslocamentoMinutos) {
+    private List<Ocupacao> ocupacoesDoDia(UUID lojaId, LocalDate data, ZoneId zona, int deslocamentoMinutos,
+            UUID ignorarAgendamentoId) {
         Duration margem = Duration.ofMinutes(deslocamentoMinutos);
         Instant de = data.atStartOfDay(zona).toInstant().minus(margem);
         Instant ate = data.plusDays(1).atStartOfDay(zona).toInstant().plus(margem);
         return agendamentos.findByLojaIdAndStatusNotAndInicioLessThanAndFimGreaterThan(
                         lojaId, StatusAgendamento.CANCELADO, ate, de)
                 .stream()
+                .filter(a -> !a.getId().equals(ignorarAgendamentoId))
                 .map(a -> new Ocupacao(a.getProfissionalId(), a.getInicio(), a.getFim()))
                 .toList();
     }

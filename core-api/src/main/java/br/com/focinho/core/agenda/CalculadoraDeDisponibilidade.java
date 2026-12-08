@@ -49,11 +49,21 @@ public final class CalculadoraDeDisponibilidade {
 
     /** Por que não há horário no dia. Ajuda o agente a explicar e sugerir outra data (IHC09). */
     public enum MotivoSemHorario {
-        FORA_DA_JANELA,
-        FOLGA,
-        FECHADO,
-        SEM_PROFISSIONAL,
-        SEM_HORARIO_LIVRE
+        FORA_DA_JANELA("Essa data está fora do período em que a loja aceita agendamentos."),
+        FOLGA("A loja não abre nessa data."),
+        FECHADO("A loja não abre nesse dia da semana."),
+        SEM_PROFISSIONAL("Não há profissional disponível nessa data."),
+        SEM_HORARIO_LIVRE("Todos os horários desse dia já estão ocupados.");
+
+        private final String mensagem;
+
+        MotivoSemHorario(String mensagem) {
+            this.mensagem = mensagem;
+        }
+
+        public String mensagem() {
+            return mensagem;
+        }
     }
 
     public record Resultado(LocalDate data, List<Horario> horarios, MotivoSemHorario motivoSemHorario) {

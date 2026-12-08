@@ -67,6 +67,13 @@ public class TutorService {
         return pets.findByLojaIdAndTutorIdOrderByNome(lojaId, tutorId);
     }
 
+    /** Pet de um tutor desta loja. Pet de outro tutor responde como inexistente (RN07). */
+    @Transactional(readOnly = true)
+    public Pet buscarPet(UUID lojaId, UUID tutorId, UUID petId) {
+        return pets.findByIdAndLojaIdAndTutorId(petId, lojaId, tutorId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Pet não encontrado para este tutor."));
+    }
+
     private static String vazioComoNulo(String valor) {
         return valor == null || valor.isBlank() ? null : valor.strip();
     }

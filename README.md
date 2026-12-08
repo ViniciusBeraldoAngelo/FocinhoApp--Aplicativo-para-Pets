@@ -58,7 +58,7 @@ docs/            requisitos, decisões técnicas e convenções
 | 1 | Estrutura do repositório, requisitos e docker-compose | ✅ |
 | 2 | Domínio e banco: lojas, profissionais, serviços, tutores, pets | ✅ |
 | 3 | Regra de disponibilidade | ✅ |
-| 4 | Agendar, remarcar e cancelar, com trava contra dupla reserva | ⏳ |
+| 4 | Agendar, remarcar e cancelar, com trava contra dupla reserva | ✅ |
 | 5 | Agente com ferramentas, em Python | ⏳ |
 | 6 | Conversas de teste e logs do agente | ⏳ |
 | 7 | Painel do dono | ⏳ |

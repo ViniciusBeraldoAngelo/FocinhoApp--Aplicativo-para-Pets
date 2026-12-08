@@ -33,20 +33,7 @@ public final class DisponibilidadeApi {
                     .toList();
             return new DisponibilidadeResposta(r.data(), d.servico().getId(), d.servico().getNome(),
                     d.preco().porte(), d.preco().precoCentavos(), d.preco().duracaoMinutos(), horarios,
-                    r.motivoSemHorario(), mensagem(r.motivoSemHorario()));
-        }
-
-        private static String mensagem(MotivoSemHorario motivo) {
-            if (motivo == null) {
-                return null;
-            }
-            return switch (motivo) {
-                case FORA_DA_JANELA -> "Essa data está fora do período em que a loja aceita agendamentos.";
-                case FOLGA -> "A loja não abre nessa data.";
-                case FECHADO -> "A loja não abre nesse dia da semana.";
-                case SEM_PROFISSIONAL -> "Não há profissional disponível nessa data.";
-                case SEM_HORARIO_LIVRE -> "Todos os horários desse dia já estão ocupados.";
-            };
+                    r.motivoSemHorario(), r.motivoSemHorario() == null ? null : r.motivoSemHorario().mensagem());
         }
     }
 }

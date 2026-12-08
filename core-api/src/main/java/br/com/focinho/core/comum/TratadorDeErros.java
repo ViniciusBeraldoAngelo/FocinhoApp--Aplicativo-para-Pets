@@ -37,6 +37,11 @@ public class TratadorDeErros {
         return problema(HttpStatusCode.valueOf(422), "Regra de negócio", e.getMessage());
     }
 
+    @ExceptionHandler(ConflitoException.class)
+    ProblemDetail conflitoDeNegocio(ConflitoException e) {
+        return problema(HttpStatus.CONFLICT, "Conflito", e.getMessage());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ProblemDetail validacao(MethodArgumentNotValidException e) {
         Map<String, String> campos = new LinkedHashMap<>();
